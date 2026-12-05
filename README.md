@@ -1,149 +1,247 @@
-# VITAL VISION Radiology
 
-VITAL VISION is a medical-imaging demo app built around a React frontend, a FastAPI upload/conversion layer, and a Modal-hosted MedGemma inference service.
+# VITAL VISION
+### AI-Powered Medical Imaging Analysis Platform
 
-It is designed for showcase use, not clinical use.
+VITAL VISION is an AI-assisted medical imaging research platform designed to support the analysis and interpretation of medical images using modern AI technology.
 
-## Current status
+The platform integrates a React-based frontend, FastAPI backend, and Google MedGemma 1.5 4B model hosted through Modal to generate structured medical imaging insights.
 
-- The GitHub repo is live.
-- The README URL that previously pointed to `https://medgamma.vercel.app` is stale. I re-checked the URL on August 31, 2026, and it currently returns Vercel `DEPLOYMENT_NOT_FOUND`.
-- The app now runs through `frontend -> FastAPI backend -> Modal`. The frontend should point at the backend with `VITE_API_BASE_URL`, not directly at Modal.
+> **Important:** VITAL VISION is an educational and research prototype. It is not a substitute for professional medical advice, diagnosis, or treatment. All AI-generated findings must be reviewed by qualified healthcare professionals.
 
-## What works in this repo
+---
 
-- Uploads for PNG, JPG, DICOM, and NIfTI
-- Backend-side preview generation for dataset formats that browsers cannot open directly
-- Single-study analysis through the backend and Modal
-- Current-vs-prior comparison through the backend and Modal
-- Seeded sample cases for MRI, chest X-ray, and CT
-- A preloaded GliODIL longitudinal MRI walkthrough for demos
+## Overview
 
-## Demo flow
+VITAL VISION aims to make AI-assisted medical image analysis more accessible through an intuitive interface and an integrated inference pipeline.
 
-On first launch, the app auto-loads a guided brain MRI progression walkthrough using a baseline and follow-up pair derived from `m1balcerak/GliODIL` case 539.
+### Key Features
 
-That walkthrough now:
+- **AI-Powered Image Analysis:** Uses Google MedGemma 1.5 4B for medical image interpretation.
+- **Multiple Image Formats:** Supports PNG, JPG, DICOM, and NIfTI uploads.
+- **Medical Imaging Reports:** Generates AI-assisted technical and simplified reports.
+- **Patient Context:** Allows additional patient information to guide analysis.
+- **Modality-Aware Analysis:** Supports imaging-specific analysis workflows.
+- **Image Comparison:** Provides a workflow for comparing current and previous medical images.
+- **MRI Walkthrough:** Includes a guided MRI demonstration workflow.
+- **Interactive Dashboard:** Provides an interface for uploading images and viewing analysis results.
+- **Backend Health Monitoring:** Displays backend and inference service status.
 
-- opens with the follow-up study selected
-- pre-seeds both single-study reports
-- pre-seeds the interval comparison result
-- gives a simple three-step tour through follow-up, baseline, and progression views
+---
 
-You can also force the guided load with `?demo=1`.
+## Technology Stack
 
-## Architecture
+| Component | Technology |
+|---|---|
+| Frontend | React.js |
+| Build Tool | Vite |
+| Styling | CSS |
+| Backend | Python, FastAPI |
+| AI Model | Google MedGemma 1.5 4B |
+| AI Deployment | Modal |
+| API Communication | Axios |
+| Medical Imaging | DICOM and NIfTI support |
+
+---
+
+## Project Architecture
 
 ```text
-React frontend (Vite)
-  -> FastAPI backend (/api/upload, /api/analyze, /api/compare, /api/status)
-    -> Modal MedGemma inference service
+VITAL-VISION/
+│
+├── backend/
+│   ├── main.py
+│   ├── routers/
+│   ├── services/
+│   ├── uploads/
+│   └── requirements.txt
+│
+├── frontend/
+│   ├── public/
+│   ├── src/
+│   │   ├── components/
+│   │   ├── utils/
+│   │   └── App.jsx
+│   ├── index.html
+│   └── package.json
+│
+├── modal/
+│   └── AI inference deployment files
+│
+├── datasets/
+├── samples/
+├── scripts/
+├── docs/
+├── .env.example
+├── .gitignore
+└── README.md
 ```
 
-Why the backend exists:
+---
 
-- browser uploads need preprocessing and preview generation
-- DICOM and NIfTI need conversion before the current UI can display them
-- the frontend needs one stable API origin for uploads, previews, status, analysis, and comparison
+## Getting Started
 
-## Local run
-
-### 1. Frontend
+### 1. Clone the Repository
 
 ```bash
-cd frontend
-npm install
-cp .env.example .env.local
+git clone https://github.com/Monisha-2205/VITAL-VISION.git
+cd VITAL-VISION
 ```
 
-Default frontend env:
+### 2. Backend Setup
 
-```env
-VITE_API_BASE_URL=http://127.0.0.1:8001
-```
-
-### 2. Backend
+Open a terminal:
 
 ```bash
-pip install -r backend/requirements.txt
 cd backend
-cp .env.example .env
 ```
 
-Backend env:
+Create a virtual environment:
 
-```env
-MODAL_ENDPOINT_URL=https://YOUR_MODAL_URL
-CORS_ALLOW_ORIGINS=http://localhost:5173,http://127.0.0.1:5173
-UPLOAD_DIR=./uploads
-MAX_FILE_SIZE_MB=100
-ALLOWED_EXTENSIONS=.dcm,.png,.jpg,.jpeg,.nii,.nii.gz
+```bash
+python -m venv .venv
 ```
+
+Activate it on Windows:
+
+```powershell
+.venv\Scripts\Activate.ps1
+```
+
+Install dependencies:
+
+```bash
+pip install -r requirements.txt
+```
+
+Configure the required environment variables using the project's `.env.example` file.
 
 Start the backend:
 
 ```bash
-cd backend
-uvicorn main:app --reload --port 8001
+uvicorn main:app --reload
 ```
 
-### 3. Modal
+Backend address:
 
-Accept the MedGemma license on Hugging Face, then:
-
-```bash
-pip install modal
-modal setup
-modal secret create huggingface-secret HF_TOKEN=hf_xxx
-modal deploy modal/modal_app.py
+```text
+http://127.0.0.1:8000
 ```
 
-Copy the deployed Modal URL into `backend/.env` as `MODAL_ENDPOINT_URL`.
+Health check:
 
-### 4. Start the frontend
+```text
+http://127.0.0.1:8000/api/health
+```
+
+### 3. Frontend Setup
+
+Open another terminal:
 
 ```bash
 cd frontend
+```
+
+Install dependencies:
+
+```bash
+npm install
+```
+
+Start the development server:
+
+```bash
 npm run dev
 ```
 
-Open `http://127.0.0.1:5173`.
+Frontend address:
 
-## Hosted deployment
-
-To make the public demo actually work:
-
-1. Deploy the backend to a public host.
-2. Set `MODAL_ENDPOINT_URL` on that backend.
-3. Set `CORS_ALLOW_ORIGINS` to include the frontend domain.
-4. Set `VITE_API_BASE_URL` on the frontend to the public backend origin.
-
-Example:
-
-```env
-# backend
-CORS_ALLOW_ORIGINS=https://your-demo.vercel.app
-
-# frontend
-VITE_API_BASE_URL=https://your-api.example.com
+```text
+http://localhost:5173
 ```
 
-Without those two env vars lined up, the frontend will look offline even if Modal is healthy.
+---
 
-## Model notes
+## AI Inference Architecture
 
-This repo currently loads `google/medgemma-1.5-4b-it` inside Modal.
+VITAL VISION uses Google MedGemma 1.5 4B as its medical imaging AI model.
 
-That is a reasonable demo choice because it is lighter and already supports:
+The inference architecture consists of:
 
-- CT and MRI volume-style tasks
-- longitudinal imaging workflows
-- chest X-ray reporting
+1. User uploads a medical image through the frontend.
+2. The frontend communicates with the FastAPI backend.
+3. The backend processes the image and relevant patient context.
+4. The inference request is sent to the configured Modal-hosted AI service.
+5. The model generates an AI-assisted analysis.
+6. The backend returns the result to the frontend.
+7. The dashboard displays the generated report.
 
-If you want a stronger but heavier upgrade path, the next obvious candidate is `google/medgemma-27b-it`.
+**Note:** AI inference requires the appropriate Modal deployment and configuration. Local frontend and backend execution alone does not guarantee that the remote model service is available.
 
-If you want classification, retrieval, or similarity search without text generation, Google recommends MedSigLIP instead of MedGemma.
+---
 
-## Important limitation
+## API Documentation
 
-VITAL VISION is for educational demos and workflow prototyping only. It is not a medical device and should not be used for diagnosis or treatment decisions.
+When the backend is running, FastAPI provides interactive API documentation at:
+
+```text
+http://127.0.0.1:8000/docs
+```
+
+The backend health endpoint can be checked at:
+
+```text
+http://127.0.0.1:8000/api/health
+```
+
+---
+
+## Responsible AI and Medical Disclaimer
+
+VITAL VISION is developed for educational, research, and experimental purposes.
+
+- AI-generated results may contain errors.
+- Results should not be treated as confirmed medical diagnoses.
+- Medical decisions must be made by qualified healthcare professionals.
+- Patient information and medical images should be handled securely.
+- The platform must not be represented as clinically validated without appropriate independent evaluation.
+
+---
+
+## Future Development
+
+Planned areas of improvement include:
+
+- Enhanced medical image preprocessing.
+- Improved DICOM and 3D NIfTI visualization.
+- More reliable structured AI-generated reports.
+- Model-grounded explainability and visualization.
+- Improved longitudinal image comparison.
+- Exportable medical imaging reports.
+- Stronger privacy and security controls.
+- Reproducible model evaluation and validation.
+
+---
+
+## Project Status
+
+**VITAL VISION — Active Development**
+
+This project is continuously evolving, with a focus on improving reliability, usability, explainability, and responsible AI-assisted medical imaging workflows.
+
+---
+
+## Contributors
+
+Developed as an academic AI and medical imaging research project.
+
+**Project:** VITAL VISION  
+**AI Model:** Google MedGemma 1.5 4B  
+**Backend:** FastAPI  
+**Frontend:** React + Vite  
+**Inference Infrastructure:** Modal
+
+---
+
+### License
+
+Add an appropriate license before distributing or reusing this project. Until then, no open-source reuse permissions are implied.
